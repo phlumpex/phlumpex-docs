@@ -60,12 +60,19 @@ git push -u origin main
 
 推送成功后，仓库的 `check` workflow 会自动跑一次敏感信息扫描，在 Actions 页面确认是绿色。
 
-## 4. 开启 Pages
+## 4. 开启 Pages（GitHub Actions 部署）
+
+仓库已包含 `.github/workflows/deploy.yml`，推送即自动构建发布，无需手动上传文件。
 
 1. 进入仓库 **Settings → Pages**
-2. "Build and deployment" 的 Source 选择 **Deploy from a branch**
-3. Branch 选 `main`，目录选 `/ (root)`，点击 Save
-4. 等待 1–2 分钟，页面顶部会显示站点地址
+2. "Build and deployment" 的 Source 选择 **GitHub Actions**
+3. 首次推送后回到 **Actions** 页面，`deploy` 工作流会自动执行三步：
+   - `check`：敏感信息扫描，不通过则中止
+   - `build`：用 `actions/jekyll-build-pages` 把根目录渲染成静态站
+   - `deploy`：发布到 Pages 环境
+4. 首次部署完成后，`deploy` 的 job 摘要里会给出站点地址
+
+Source 必须选 **GitHub Actions**。如果仍停留在 "Deploy from a branch"，`deploy` 工作流会在部署阶段报错，提示 Pages 未启用 Actions 部署。
 
 此时可先用默认地址验证内容：
 
@@ -112,7 +119,7 @@ node scripts/gen-products.mjs
 # 2) 本地预览（可选）
 #    需要 Jekyll 环境；不装也可以直接推到 GitHub 看效果
 
-# 3) 提交并推送，Pages 会自动重新构建
+# 3) 提交并推送，deploy 工作流会自动重建并发布
 git add products README.md
 git commit -m "docs: sync product pages"
 git push
@@ -123,7 +130,7 @@ git push
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 自定义域提示 DNS check unsuccessful | Cloudflare 开了橙色云代理 | 改成 DNS only，等生效后重试 |
-| 访问 404 | Pages 的 Source 未选分支，或构建仍在进行 | 检查 Settings → Pages，看最近一次构建状态 |
+| 访问 404 | Pages 的 Source 未选 GitHub Actions，或部署工作流失败 | 检查 Settings → Pages 与 Actions 里 `deploy` 的运行记录 |
 | 页面没有样式 | `_config.yml` 的 theme 未生效 | 确认文件名是 `_config.yml`、分支是 `main`、目录是 root |
 | `.md` 链接点击后 404 | 相对链接插件未生效 | 确认 `_config.yml` 里 `plugins` 含 `jekyll-relative-links` |
 | 推送后内容没变 | 浏览器或 GitHub CDN 缓存 | 强刷，或等 1–2 分钟 |
