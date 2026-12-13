@@ -1,0 +1,14 @@
+title: Phlumpex API Reference
+description: China-ready data APIs under a single host and a single key.
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true
+include:
+  - README.md
+exclude:
+  - scripts
+  - node_modules
+  - DEPLOY.md
